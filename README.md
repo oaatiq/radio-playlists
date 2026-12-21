@@ -3,11 +3,26 @@
 Internet radio playlists for MotionTV and other M3U players, rebuilt daily from
 [Radio Browser](https://www.radio-browser.info). Every station's category (`group-title`) is its country.
 
-| File | Contents |
-|---|---|
-| `world.m3u` | Every country in one list, in alphabetical order, up to 25 stations each |
-| `countries/<code>.m3u` | One country, up to 100 stations (`ma.m3u`, `fr.m3u`…) |
-| `index.json` | The list of all playlists, with names, flags and station counts |
+## Global playlist
+
+**All countries in one playlist. Copy this link into MotionTV or any M3U player:**
+
+```
+https://oaatiq.github.io/radio-playlists/world.m3u
+```
+
+About 3,800 stations in 234 countries and territories: up to 25 per country, countries in alphabetical order.
+
+## One country
+
+Up to 100 stations each. Use the country's two-letter code in small letters:
+
+```
+https://oaatiq.github.io/radio-playlists/countries/ma.m3u
+```
+
+`ma` is Morocco, `fr` France, `us` the United States. Every country's link, name and station count is in
+[`index.json`](https://oaatiq.github.io/radio-playlists/index.json).
 
 ## Build
 
@@ -33,10 +48,10 @@ python scripts/build.py --skip-probe  # without testing streams
 - `config.json`: stations per country, logos on or off, failed days before removal.
 - `blocklist.txt`: stations or hosts to leave out, for example when a station asks.
 
-## Publishing on GitHub
+## Publishing your own copy
 
 In a public repository, set **Settings → Pages → Source** to **GitHub Actions**, then run **Update playlists** once
-from the Actions tab. It runs daily after that. The address to add in MotionTV is
+from the Actions tab. It runs daily after that, and the global playlist is at
 `https://<owner>.github.io/<repository>/world.m3u`.
 
 ## Rights
