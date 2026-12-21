@@ -1,0 +1,3 @@
+# Stations to leave out for good, one per line. Anything after a # is a comment.
+#   a Radio Browser station id:   960a81e1-0601-11e8-ae97-52543be04c81
+#   a stream host (and all of its subdomains):   example.com

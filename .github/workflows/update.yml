@@ -1,0 +1,64 @@
+name: Update playlists
+
+on:
+  schedule:
+    - cron: '37 3 * * *' # daily, away from the busy start of the hour
+  workflow_dispatch:
+    inputs:
+      allow_shrink:
+        description: 'Accept a much smaller result (only after checking why)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-playlists
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # commits state/
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Test
+        run: python -m unittest discover -s tests
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Build
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          SHRINK: ${{ inputs.allow_shrink && '--allow-shrink' || '' }}
+        run: python scripts/build.py $SHRINK
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      # Failed days in a row are remembered here. The daily commit also counts as activity in the
+      # repository; GitHub stops schedules after 60 days without any.
+      - name: Save state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state
+          git diff --cached --quiet || (git commit -m "State $(date -u +%F)" && git push)
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

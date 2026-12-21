@@ -1,0 +1,10 @@
+{
+  "country_cap": 100,
+  "world_cap": 25,
+  "logos": true,
+  "strikes_to_remove": 3,
+  "min_source_stations": 40000,
+  "min_keep_ratio": 0.85,
+  "probe_workers": 200,
+  "probe_per_host": 12
+}
