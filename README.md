@@ -5,7 +5,9 @@ Internet radio playlists for MotionTV and other M3U players, rebuilt daily from
 
 ## Global playlist
 
-**All countries in one playlist. Copy this link into MotionTV or any M3U player:**
+**Direct link: [https://oaatiq.github.io/radio-playlists/world.m3u](https://oaatiq.github.io/radio-playlists/world.m3u)**
+
+All countries in one playlist. To copy it into MotionTV or any M3U player:
 
 ```
 https://oaatiq.github.io/radio-playlists/world.m3u
