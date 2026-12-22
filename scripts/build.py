@@ -1,5 +1,5 @@
 """
-Builds the radio playlists into dist/ from Radio Browser. Standard library only.
+Builds the radio playlists into dist/ from Radio Browser and extra_stations.json. Standard library only.
 
     python scripts/build.py                 the full daily build
     python scripts/build.py --skip-probe    without testing streams (quick, for development)
@@ -172,6 +172,7 @@ def main():
     config = json.loads((ROOT / "config.json").read_text("utf8"))
     names = json.loads((ROOT / "data/countries.json").read_text("utf8"))
     blocked = st.read_blocklist((ROOT / "blocklist.txt").read_text("utf8"))
+    extras = st.extra_records(json.loads((ROOT / "extra_stations.json").read_text("utf8")), names)
     state_file, summary_file = ROOT / "state/stations.tsv", ROOT / "state/summary.json"
     state = read_state(state_file)
     before = json.loads(summary_file.read_text("utf8")) if summary_file.exists() else {}
@@ -179,7 +180,7 @@ def main():
 
     records = json.loads(args.source.read_text("utf8")) if args.source else download(config["min_source_stations"])
     published = {u for u, s in state.items() if s["lists"] != "-"}
-    by_country, dropped = st.prepare(records, names, blocked, published)
+    by_country, dropped = st.prepare(records + extras, names, blocked, published)
     print("left out:", dropped)
     known = {s["uuid"]: s for stations in by_country.values() for s in stations}
     state = {u: s for u, s in state.items() if u in known}

@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -68,6 +69,32 @@ class Preparing(unittest.TestCase):
     def test_same_name_in_two_countries_is_two_stations(self):
         kept, _ = st.prepare([record(1, name="NRJ"), record(2, name="NRJ", countrycode="FR")], NAMES)
         self.assertEqual(set(kept), {"MA", "FR"})
+
+
+class Extras(unittest.TestCase):
+    GOOD = {"id": uid(99), "name": "Extra", "country": "MA", "url": "https://x.example.com/a.m3u8"}
+
+    def test_has_a_place_in_a_full_list(self):
+        rows = [record(n) for n in range(1, 11)] + st.extra_records([self.GOOD], NAMES)
+        found = st.prepare(rows, NAMES)[0]["MA"]
+        self.assertEqual(ids(st.choose(found, 4, set())), [1, 2, 3, 99])
+
+    def test_three_failed_days_remove_it_too(self):
+        by_country = st.prepare([record(1)] + st.extra_records([self.GOOD], NAMES), NAMES)[0]
+        state = {uid(99): {"strikes": 3, "day": "-", "lists": "cw"}}
+        self.assertEqual(ids(build.select(by_country, state, CONFIG)[0]["MA"]), [1])
+
+    def test_a_mistake_stops(self):
+        for bad in ({"id": "x"}, {"name": ""}, {"country": "ma"}, {"url": "http://localhost/"}):
+            with self.assertRaises(SystemExit):
+                st.extra_records([self.GOOD | bad], NAMES)
+        with self.assertRaises(SystemExit):
+            st.extra_records([self.GOOD, self.GOOD], NAMES)
+
+    def test_the_real_file_is_right(self):
+        root = Path(__file__).resolve().parent.parent
+        names = json.loads((root / "data/countries.json").read_text("utf8"))
+        st.extra_records(json.loads((root / "extra_stations.json").read_text("utf8")), names)
 
 
 class Choosing(unittest.TestCase):

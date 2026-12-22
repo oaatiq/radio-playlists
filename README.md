@@ -48,6 +48,9 @@ python scripts/build.py --skip-probe  # without testing streams
 ## Settings
 
 - `config.json`: stations per country, logos on or off, failed days before removal.
+- `extra_stations.json`: stations Radio Browser does not have. Each needs a new `id` (a UUID), `name`, `country` code
+  and `url`; `logo`, `tags` and `source` are optional. They are tested daily like the others and always get a place
+  in both playlists. Only add streams the broadcaster leaves open, without a login or token.
 - `blocklist.txt`: stations or hosts to leave out, for example when a station asks.
 
 ## Publishing your own copy

@@ -76,6 +76,20 @@ def is_blocked(uuid, url, blocked):
     return uuid.lower() in blocked or any(".".join(labels[i:]) in blocked for i in range(len(labels)))
 
 
+def extra_records(extras, countries):
+    """extra_stations.json in the form of Radio Browser's records. A mistake in it stops the build."""
+    records = []
+    for e in extras:
+        if (not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", e.get("id", "")) or not clean_text(e.get("name"))
+                or e.get("country") not in countries or not clean_url(e.get("url"))):
+            raise SystemExit(f"extra_stations.json: id, name, country or url is missing or wrong in {e}")
+        records.append({"stationuuid": e["id"], "name": e["name"], "countrycode": e["country"], "url": e["url"],
+                        "favicon": e.get("logo"), "tags": e.get("tags"), "lastcheckok": 1, "hls": 1, "extra": True})
+    if len({r["stationuuid"] for r in records}) < len(records):
+        raise SystemExit("extra_stations.json: two stations have the same id")
+    return records
+
+
 def prepare(records, countries, blocked=frozenset(), previous=frozenset()):
     """
     The usable stations of [records] by country code, most played first, and a count of why the
@@ -111,7 +125,7 @@ def prepare(records, countries, blocked=frozenset(), previous=frozenset()):
         else:
             logo = clean_url(r.get("favicon"))
             found.append({"uuid": uuid, "name": name, "url": url, "country": code,
-                          "logo": logo if logo and len(logo) <= 300 else None, "genre": genre_of(r.get("tags")),
+                          "logo": logo if logo and len(logo) <= 300 else None, "genre": genre_of(r.get("tags")), "extra": bool(r.get("extra")),
                           "rank": (-int(r.get("clickcount") or 0), -int(r.get("votes") or 0), uuid)})
             continue
         dropped[reason] += 1
@@ -134,9 +148,12 @@ def choose(stations, cap, previous):
     [cap] of [stations] (best first). The top half always gets in; then a station published before
     keeps its place while it is within 1.5 times the cap. Play counts move daily, and without this
     stations near the cut would come and go, and listeners' favorites with them.
+    Stations from extra_stations.json have no play counts, so they get their places first.
     """
+    extra = [s for s in stations if s["extra"]][:cap]
+    stations, cap = [s for s in stations if not s["extra"]], cap - len(extra)
     top = stations[: (cap + 1) // 2]
     near = stations[len(top): cap + cap // 2]
     kept = [s for s in near if s["uuid"] in previous]
     new = [s for s in stations[len(top):] if s["uuid"] not in previous]
-    return sorted((top + kept + new)[:cap], key=lambda s: s["rank"])
+    return sorted(extra + (top + kept + new)[:cap], key=lambda s: s["rank"])
